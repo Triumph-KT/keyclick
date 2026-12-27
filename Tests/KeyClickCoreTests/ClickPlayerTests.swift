@@ -36,6 +36,41 @@ final class ClickPlayerTests: XCTestCase {
     XCTAssertEqual(try render(kind: .regular, volume: 0), 0)
   }
 
+  func testLoudnessFollowsTheSlider() throws {
+    let full = try render(kind: .regular, volume: 1)
+    XCTAssertEqual(try render(kind: .regular, volume: 0.5), full / 4, accuracy: full / 50)
+    XCTAssertEqual(try render(kind: .regular, volume: 0.25), full / 16, accuracy: full / 50)
+    XCTAssertEqual(try render(kind: .regular, volume: 7), full, accuracy: full / 50)
+  }
+
+  func testVolumeChangesApplyWhileRunning() throws {
+    let player = try XCTUnwrap(ClickPlayer(offline: true))
+    player.volume = 1
+    player.play(kind: .regular)
+    let full = try loudest(of: player)
+    player.volume = 0.5
+    player.play(kind: .regular)
+    XCTAssertEqual(try loudest(of: player), full / 4, accuracy: full / 50)
+  }
+
+  func testEveryAvailableStylePlays() throws {
+    let player = try XCTUnwrap(ClickPlayer(offline: true))
+    for style in SoundStyle.available {
+      player.style = style
+      player.play(kind: .regular)
+      XCTAssertGreaterThan(try loudest(of: player), 0.3, style.rawValue)
+    }
+  }
+
+  func testTheSystemKeySoundIsReadable() throws {
+    let url = try XCTUnwrap(SoundStyle.apple.systemFile)
+    guard SoundStyle.available.contains(.apple) else { throw XCTSkip("not on this Mac") }
+    let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1))
+    let samples = try XCTUnwrap(ClickPlayer.read(url, as: format))
+    XCTAssertEqual(samples.map(abs).max() ?? 0, 0.9, accuracy: 0.001)
+    print("system key sound seconds:", Double(samples.count) / format.sampleRate)
+  }
+
   func testClicksReturnAfterTheEngineStops() throws {
     let player = try XCTUnwrap(ClickPlayer(offline: true))
     // More rounds than voices, so every player node is reused after a restart.

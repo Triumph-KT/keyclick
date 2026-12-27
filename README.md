@@ -1,6 +1,6 @@
 # KeyClick
 
-A tiny app that gives any Mac keyboard a soft phone-keyboard tick. It clicks on every key press, in every app.
+A tiny app that gives any Mac keyboard a key sound of your choice. It clicks on every key press, in every app.
 
 ## Download
 
@@ -25,12 +25,20 @@ Opening KeyClick shows its window, and it has an icon in the Dock. Closing the w
 Dock icon to get the window back. The same controls are under the keyboard icon in the menu bar. A MacBook with a full
 menu bar can hide that icon behind the notch, so use the window then.
 
+- **Sound** picks between Phone tick, Apple key press (the on-screen keyboard sound macOS ships), Soft tap,
+  Mechanical switch, Typewriter, Wood block and Bubble.
+- The **slider** sets the volume. It works on top of the Mac's own volume.
 - **Clicks on** turns the sound on or off.
-- The **slider** sets the volume.
 - **Open at login** starts KeyClick with your Mac (macOS 13 or newer).
 - **Allow Input Monitoring…** appears only while the permission is missing.
 - **Check for updates** installs the newest version.
 - **Quit KeyClick** (or ⌘Q) stops it.
+
+## macOS's own sounds
+
+macOS is silent for normal typing, so KeyClick's sound does not double up with it. The exception is **Slow Keys**
+(System Settings → Accessibility → Keyboard), which beeps on its own; turn it off to hear only KeyClick. Volume and
+brightness keys keep their macOS behaviour and do not click.
 
 ## Privacy
 

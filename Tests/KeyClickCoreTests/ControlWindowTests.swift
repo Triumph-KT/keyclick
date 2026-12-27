@@ -5,7 +5,9 @@ import XCTest
 
 final class ControlWindowTests: XCTestCase {
   private func state(listening: Bool) -> ControlWindow.State {
-    ControlWindow.State(enabled: true, volume: 0.5, listening: listening, openAtLogin: false)
+    ControlWindow.State(
+      enabled: true, volume: 0.5, style: .wood, listening: listening, openAtLogin: false,
+      version: "1.4")
   }
 
   func testPermissionHelpShowsOnlyWhileNotListening() throws {
@@ -26,6 +28,13 @@ final class ControlWindowTests: XCTestCase {
     control.onToggleEnabled = { toggles += 1 }
     control.onVolume = { volume = $0 }
     control.update(state(listening: true))
+    var style = SoundStyle.phone
+    control.onStyle = { style = $0 }
+    XCTAssertEqual(control.stylePicker.titleOfSelectedItem, SoundStyle.wood.title)
+    XCTAssertEqual(control.volumeLabel.stringValue, "50%")
+    control.stylePicker.selectItem(withTitle: SoundStyle.bubble.title)
+    control.stylePicker.sendAction(control.stylePicker.action, to: control.stylePicker.target)
+    XCTAssertEqual(style, .bubble)
     control.enabledBox.performClick(nil)
     control.volumeSlider.doubleValue = 0.8
     control.volumeSlider.sendAction(control.volumeSlider.action, to: control.volumeSlider.target)
