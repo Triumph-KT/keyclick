@@ -1,6 +1,6 @@
 # KeyClick
 
-A tiny menu bar app that gives any Mac keyboard the clicking sound of a laptop keyboard. It clicks on every key press
+A tiny app that gives any Mac keyboard the clicking sound of a laptop keyboard. It clicks on every key press
 and release, in every app.
 
 ## Download
@@ -22,13 +22,15 @@ Works on macOS 12 or newer, on both Apple silicon and Intel Macs.
 
 ## Use
 
-Click the keyboard icon in the menu bar:
+Opening KeyClick shows its window, and it has an icon in the Dock. Closing the window keeps the clicks going; click the
+Dock icon to get the window back. The same controls are under the keyboard icon in the menu bar. A MacBook with a full
+menu bar can hide that icon behind the notch, so use the window then.
 
 - **Clicks on** turns the sound on or off.
 - The **slider** sets the volume.
 - **Open at login** starts KeyClick with your Mac (macOS 13 or newer).
 - **Allow Input Monitoring…** appears only while the permission is missing.
-- **Quit KeyClick** closes it.
+- **Quit KeyClick** (or ⌘Q) stops it.
 
 ## Privacy
 
@@ -42,9 +44,15 @@ sound. It never records, saves or sends anything, and it has no network code.
   open the app and allow it again.
 - **No clicks in password fields:** expected. macOS hides typing there from all apps.
 
+## Updating
+
+Quit the old version, replace it in Applications, open it, and re-add the permission as described under
+"No sound after installing a new version".
+
 ## Uninstall
 
-Quit KeyClick, turn off **Open at login** first if you enabled it, and delete it from Applications.
+Turn off **Open at login** if you enabled it, quit KeyClick, and delete it from Applications. If macOS says it is still
+open, quit it in **Activity Monitor** (search for KeyClick, select it, click **✕**, then **Force Quit**).
 
 ## Build from source
 

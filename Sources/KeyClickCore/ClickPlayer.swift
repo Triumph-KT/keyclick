@@ -69,7 +69,12 @@ public final class ClickPlayer {
       NSLog("KeyClick: audio start failed: %@", error.localizedDescription)
       return false
     }
-    for player in players { player.play() }
+    // Stopping the engine leaves a player claiming to play while it outputs nothing,
+    // and `play()` alone is then ignored.
+    for player in players {
+      player.stop()
+      player.play()
+    }
     idleTimer?.invalidate()
     idleTimer = Timer.scheduledTimer(withTimeInterval: Self.idleSeconds, repeats: true) {
       [weak self] timer in

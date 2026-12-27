@@ -9,6 +9,10 @@ final class ClickPlayerTests: XCTestCase {
     let player = try XCTUnwrap(ClickPlayer(offline: true))
     player.volume = volume
     player.play(kind: kind, stroke: stroke)
+    return try loudest(of: player)
+  }
+
+  private func loudest(of player: ClickPlayer) throws -> Float {
     let format = player.engine.manualRenderingFormat
     let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 512))
     var loudest: Float = 0
@@ -32,5 +36,15 @@ final class ClickPlayerTests: XCTestCase {
 
   func testZeroVolumeIsSilent() throws {
     XCTAssertEqual(try render(kind: .regular, stroke: .press, volume: 0), 0)
+  }
+
+  func testClicksReturnAfterTheEngineStops() throws {
+    let player = try XCTUnwrap(ClickPlayer(offline: true))
+    // More rounds than voices, so every player node is reused after a restart.
+    for round in 0..<20 {
+      player.play(kind: .regular, stroke: .press)
+      XCTAssertGreaterThan(try loudest(of: player), 0.1, "round \(round)")
+      player.engine.stop()
+    }
   }
 }

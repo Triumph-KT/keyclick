@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private let permissionItem = NSMenuItem(
     title: "Allow Input Monitoring…", action: nil, keyEquivalent: "")
   private let loginItem = NSMenuItem(title: "Open at login", action: nil, keyEquivalent: "")
+  private let window = ControlWindow()
+  private var activity: NSObjectProtocol?
   private var player: ClickPlayer?
   private var listener: KeyListener?
 
@@ -24,8 +26,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       guard let self, self.defaults.bool(forKey: Self.enabledKey) else { return }
       self.player?.play(kind: kind, stroke: stroke)
     }
+    // A napping app hears keys late, so opt out of App Nap (the Mac may still sleep).
+    activity = ProcessInfo.processInfo.beginActivity(
+      options: .userInitiatedAllowingIdleSystemSleep, reason: "Playing key clicks")
+    buildMainMenu()
     buildMenu()
+    connectWindow()
     startListening()
+    if !launchedAtLogin() { showWindow() }
+  }
+
+  /// Opening the app again (Finder, Dock, Spotlight) brings the window back.
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    showWindow()
+    return false
+  }
+
+  private func launchedAtLogin() -> Bool {
+    let event = NSAppleEventManager.shared().currentAppleEvent
+    return event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue
+      == keyAELaunchedAsLogInItem
+  }
+
+  private func showWindow() {
+    refreshWindow()
+    window.show()
+  }
+
+  private func connectWindow() {
+    window.onToggleEnabled = { [weak self] in self?.toggleEnabled() }
+    window.onVolume = { [weak self] in self?.setVolume($0) }
+    window.onOpenPrivacy = { [weak self] in self?.openPrivacySettings() }
+    if #available(macOS 13, *) {
+      window.onToggleLogin = { [weak self] in self?.toggleLogin() }
+    }
+  }
+
+  private func refreshWindow() {
+    var openAtLogin: Bool?
+    if #available(macOS 13, *) {
+      openAtLogin = SMAppService.mainApp.status == .enabled
+    }
+    window.update(
+      ControlWindow.State(
+        enabled: defaults.bool(forKey: Self.enabledKey),
+        volume: defaults.double(forKey: Self.volumeKey),
+        listening: listener?.isRunning == true,
+        openAtLogin: openAtLogin))
   }
 
   private func startListening() {
@@ -33,8 +80,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     CGRequestListenEventAccess()
     Timer.scheduledTimer(withTimeInterval: Self.permissionRetrySeconds, repeats: true) {
       [weak self] timer in
-      if self?.listener?.start() == true { timer.invalidate() }
+      if self?.listener?.start() == true {
+        timer.invalidate()
+        self?.refreshWindow()
+      }
     }
+  }
+
+  private func buildMainMenu() {
+    let appMenu = NSMenu()
+    appMenu.addItem(
+      NSMenuItem(
+        title: "Close Window", action: #selector(NSWindow.performClose), keyEquivalent: "w"))
+    appMenu.addItem(
+      NSMenuItem(
+        title: "Quit KeyClick", action: #selector(NSApplication.terminate), keyEquivalent: "q"))
+    let appItem = NSMenuItem()
+    appItem.submenu = appMenu
+    let mainMenu = NSMenu()
+    mainMenu.addItem(appItem)
+    NSApp.mainMenu = mainMenu
   }
 
   private func buildMenu() {
@@ -84,11 +149,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   @objc private func toggleEnabled() {
     defaults.set(!defaults.bool(forKey: Self.enabledKey), forKey: Self.enabledKey)
+    refreshWindow()
   }
 
   @objc private func changeVolume(_ slider: NSSlider) {
-    defaults.set(slider.floatValue, forKey: Self.volumeKey)
-    player?.volume = slider.floatValue
+    setVolume(slider.doubleValue)
+    refreshWindow()
+  }
+
+  private func setVolume(_ volume: Double) {
+    defaults.set(volume, forKey: Self.volumeKey)
+    player?.volume = Float(volume)
     // Preview once, when the drag ends.
     if NSApp.currentEvent?.type == .leftMouseUp {
       player?.play(kind: .regular, stroke: .press)
@@ -111,11 +182,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     } catch {
       NSAlert(error: error).runModal()
     }
+    refreshWindow()
   }
 }
 
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
-app.setActivationPolicy(.accessory)
+app.setActivationPolicy(.regular)
 app.run()
