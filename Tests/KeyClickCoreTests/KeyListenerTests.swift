@@ -6,7 +6,7 @@ import XCTest
 final class KeyListenerTests: XCTestCase {
   private func clicks(keyCode: CGKeyCode, down: Bool, repeated: Bool = false) throws -> [String] {
     var heard: [String] = []
-    let listener = KeyListener { heard.append("\($0) \($1)") }
+    let listener = KeyListener { heard.append("\($0)") }
     let event = try XCTUnwrap(
       CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: down))
     event.setIntegerValueField(.keyboardEventAutorepeat, value: repeated ? 1 : 0)
@@ -14,9 +14,9 @@ final class KeyListenerTests: XCTestCase {
     return heard
   }
 
-  func testPressAndReleaseClickOnce() throws {
-    XCTAssertEqual(try clicks(keyCode: 0, down: true), ["regular press"])
-    XCTAssertEqual(try clicks(keyCode: 49, down: false), ["space release"])
+  func testOnlyThePressClicks() throws {
+    XCTAssertEqual(try clicks(keyCode: 0, down: true), ["regular"])
+    XCTAssertEqual(try clicks(keyCode: 49, down: false), [])
   }
 
   func testHeldKeyDoesNotRepeatTheClick() throws {

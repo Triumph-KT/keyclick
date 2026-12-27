@@ -2,19 +2,13 @@ import AVFoundation
 
 /// Plays pre-rendered clicks with low latency and releases the audio device when typing stops.
 public final class ClickPlayer {
-  private struct Sound: Hashable {
-    let kind: KeyKind
-    let stroke: Stroke
-  }
-
   private static let sampleRate = 44_100.0
-  private static let variants = 6
   private static let voices = 8
   private static let idleSeconds = 30.0
 
   let engine = AVAudioEngine()
   private let players = (0..<voices).map { _ in AVAudioPlayerNode() }
-  private var buffers: [Sound: [AVAudioPCMBuffer]] = [:]
+  private var buffers: [KeyKind: AVAudioPCMBuffer] = [:]
   private var nextVoice = 0
   private var idleTimer: Timer?
   private var lastPlay = Date.distantPast
@@ -36,14 +30,8 @@ public final class ClickPlayer {
       }
     }
     for kind in KeyKind.allCases {
-      for stroke in Stroke.allCases {
-        buffers[Sound(kind: kind, stroke: stroke)] = (0..<Self.variants).compactMap {
-          Self.buffer(
-            ClickSynth.samples(
-              kind: kind, stroke: stroke, variant: $0, sampleRate: Self.sampleRate),
-            format: format)
-        }
-      }
+      buffers[kind] = Self.buffer(
+        ClickSynth.samples(kind: kind, sampleRate: Self.sampleRate), format: format)
     }
     for player in players {
       engine.attach(player)
@@ -51,8 +39,8 @@ public final class ClickPlayer {
     }
   }
 
-  public func play(kind: KeyKind, stroke: Stroke) {
-    guard let buffer = buffers[Sound(kind: kind, stroke: stroke)]?.randomElement(), start()
+  public func play(kind: KeyKind) {
+    guard let buffer = buffers[kind], start()
     else { return }
     let player = players[nextVoice]
     nextVoice = (nextVoice + 1) % players.count

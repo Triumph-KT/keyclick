@@ -22,9 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     defaults.register(defaults: [Self.enabledKey: true, Self.volumeKey: 0.6])
     player = ClickPlayer()
     player?.volume = defaults.float(forKey: Self.volumeKey)
-    listener = KeyListener { [weak self] kind, stroke in
+    listener = KeyListener { [weak self] kind in
       guard let self, self.defaults.bool(forKey: Self.enabledKey) else { return }
-      self.player?.play(kind: kind, stroke: stroke)
+      self.player?.play(kind: kind)
     }
     // A napping app hears keys late, so opt out of App Nap (the Mac may still sleep).
     activity = ProcessInfo.processInfo.beginActivity(
@@ -162,7 +162,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     player?.volume = Float(volume)
     // Preview once, when the drag ends.
     if NSApp.currentEvent?.type == .leftMouseUp {
-      player?.play(kind: .regular, stroke: .press)
+      player?.play(kind: .regular)
     }
   }
 

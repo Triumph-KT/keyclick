@@ -5,10 +5,10 @@ import XCTest
 
 final class ClickPlayerTests: XCTestCase {
   /// Loudest sample the engine outputs after one click.
-  private func render(kind: KeyKind, stroke: Stroke, volume: Float) throws -> Float {
+  private func render(kind: KeyKind, volume: Float) throws -> Float {
     let player = try XCTUnwrap(ClickPlayer(offline: true))
     player.volume = volume
-    player.play(kind: kind, stroke: stroke)
+    player.play(kind: kind)
     return try loudest(of: player)
   }
 
@@ -28,21 +28,19 @@ final class ClickPlayerTests: XCTestCase {
 
   func testEveryClickReachesTheEngineOutput() throws {
     for kind in KeyKind.allCases {
-      for stroke in Stroke.allCases {
-        XCTAssertGreaterThan(try render(kind: kind, stroke: stroke, volume: 1), 0.1)
-      }
+      XCTAssertGreaterThan(try render(kind: kind, volume: 1), 0.1)
     }
   }
 
   func testZeroVolumeIsSilent() throws {
-    XCTAssertEqual(try render(kind: .regular, stroke: .press, volume: 0), 0)
+    XCTAssertEqual(try render(kind: .regular, volume: 0), 0)
   }
 
   func testClicksReturnAfterTheEngineStops() throws {
     let player = try XCTUnwrap(ClickPlayer(offline: true))
     // More rounds than voices, so every player node is reused after a restart.
     for round in 0..<20 {
-      player.play(kind: .regular, stroke: .press)
+      player.play(kind: .regular)
       XCTAssertGreaterThan(try loudest(of: player), 0.1, "round \(round)")
       player.engine.stop()
     }

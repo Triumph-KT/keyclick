@@ -1,7 +1,6 @@
 # KeyClick
 
-A tiny app that gives any Mac keyboard the clicking sound of a laptop keyboard. It clicks on every key press
-and release, in every app.
+A tiny app that gives any Mac keyboard a soft phone-keyboard tick. It clicks on every key press, in every app.
 
 ## Download
 
