@@ -6,8 +6,10 @@
   <key>CFBundleIdentifier</key><string>app.keyclick.KeyClick</string>
   <key>CFBundleName</key><string>KeyClick</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.2</string>
-  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleShortVersionString</key><string>1.3</string>
+  <key>CFBundleVersion</key><string>4</string>
+  <key>KeyClickUpdateFeed</key>
+  <string>https://api.github.com/repos/Triumph-KT/keyclick/releases/latest</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
 </dict>
 </plist>

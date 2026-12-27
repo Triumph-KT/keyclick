@@ -11,7 +11,7 @@ rm -rf dist
 mkdir -p "$app/Contents/MacOS"
 cp "$bin" "$app/Contents/MacOS/KeyClick"
 cp Resources/Info.plist "$app/Contents/Info.plist"
-codesign --force --sign - "$app"
+./sign.sh "$app"
 codesign --verify --strict "$app"
 lipo -archs "$app/Contents/MacOS/KeyClick"
 ditto -c -k --keepParent "$app" dist/KeyClick.zip

@@ -29,24 +29,29 @@ menu bar can hide that icon behind the notch, so use the window then.
 - The **slider** sets the volume.
 - **Open at login** starts KeyClick with your Mac (macOS 13 or newer).
 - **Allow Input Monitoring…** appears only while the permission is missing.
+- **Check for updates** installs the newest version.
 - **Quit KeyClick** (or ⌘Q) stops it.
 
 ## Privacy
 
 macOS requires Input Monitoring for any app that reacts to typing. KeyClick uses only which key moved, to pick the
-sound. It never records, saves or sends anything, and it has no network code.
+sound. It never records, saves or sends
+anything you type. It goes online only when you click **Check for updates**, to read this page's releases.
 
 ## Troubleshooting
 
 - **No sound:** check the Mac's volume and the slider, and that **Clicks on** is ticked.
-- **No sound after installing a new version:** in **Input Monitoring**, remove KeyClick with the **−** button, then
+- **No sound after replacing the app by hand:** in **Input Monitoring**, remove KeyClick with the **−** button, then
   open the app and allow it again.
 - **No clicks in password fields:** expected. macOS hides typing there from all apps.
 
 ## Updating
 
-Quit the old version, replace it in Applications, open it, and re-add the permission as described under
-"No sound after installing a new version".
+Click **Check for updates** in the KeyClick window or menu. A newer version is installed and reopened, and the
+permission stays.
+
+Versions 1.2 and older have no such button: quit, delete the app, remove it from **Input Monitoring** with **−**, and
+set up the latest download once.
 
 ## Uninstall
 
@@ -61,5 +66,7 @@ Needs a Mac with Xcode.
 ./build.sh
 ```
 
-This lints, tests and creates `dist/KeyClick.zip`. The click sounds are synthesized in
+This lints, tests and creates `dist/KeyClick.zip`, signed with a certificate that [`sign.sh`](sign.sh) creates in
+`~/.keyclick-signing` on first use. Installed copies only accept updates signed with the same certificate, so release
+from the same Mac and keep that folder. The click sounds are synthesized in
 [`ClickSynth.swift`](Sources/KeyClickCore/ClickSynth.swift); no recordings are used.

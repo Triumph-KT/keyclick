@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var activity: NSObjectProtocol?
   private var player: ClickPlayer?
   private var listener: KeyListener?
+  private var updating = false
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     defaults.register(defaults: [Self.enabledKey: true, Self.volumeKey: 0.6])
@@ -57,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     window.onToggleEnabled = { [weak self] in self?.toggleEnabled() }
     window.onVolume = { [weak self] in self?.setVolume($0) }
     window.onOpenPrivacy = { [weak self] in self?.openPrivacySettings() }
+    window.onUpdate = { [weak self] in self?.checkForUpdates() }
     if #available(macOS 13, *) {
       window.onToggleLogin = { [weak self] in self?.toggleLogin() }
     }
@@ -132,6 +134,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       menu.addItem(loginItem)
     }
 
+    let updateItem = NSMenuItem(
+      title: "Check for updates", action: #selector(checkForUpdates), keyEquivalent: "")
+    updateItem.target = self
+    menu.addItem(updateItem)
+
     menu.addItem(.separator())
     menu.addItem(
       NSMenuItem(
@@ -164,6 +171,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if NSApp.currentEvent?.type == .leftMouseUp {
       player?.play(kind: .regular)
     }
+  }
+
+  @objc private func checkForUpdates() {
+    guard !updating,
+      let feed = (Bundle.main.object(forInfoDictionaryKey: "KeyClickUpdateFeed") as? String)
+        .flatMap(URL.init)
+    else { return }
+    updating = true
+    let updater = Updater(app: Bundle.main.bundleURL, feed: feed)
+    Task { @MainActor in
+      defer { updating = false }
+      do {
+        if try await updater.update() != nil {
+          relaunch()
+        } else {
+          inform("KeyClick is up to date.")
+        }
+      } catch {
+        NSAlert(error: error).runModal()
+      }
+    }
+  }
+
+  private func relaunch() {
+    let configuration = NSWorkspace.OpenConfiguration()
+    configuration.createsNewApplicationInstance = true
+    NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) {
+      _, _ in
+      DispatchQueue.main.async { NSApp.terminate(nil) }
+    }
+  }
+
+  private func inform(_ message: String) {
+    let alert = NSAlert()
+    alert.messageText = message
+    alert.runModal()
   }
 
   @objc private func openPrivacySettings() {

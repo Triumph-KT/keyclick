@@ -23,6 +23,7 @@ public final class ControlWindow: NSObject {
   public var onToggleEnabled: () -> Void = {}
   public var onToggleLogin: () -> Void = {}
   public var onOpenPrivacy: () -> Void = {}
+  public var onUpdate: () -> Void = {}
   public var onVolume: (Double) -> Void = { _ in }
 
   let window = NSWindow(
@@ -47,6 +48,8 @@ public final class ControlWindow: NSObject {
       control.target = self
       control.action = action
     }
+    let update = NSButton(
+      title: "Check for updates", target: self, action: #selector(checkUpdate))
     let quit = NSButton(
       title: "Quit KeyClick", target: NSApp, action: #selector(NSApplication.terminate))
 
@@ -57,7 +60,8 @@ public final class ControlWindow: NSObject {
     stack.edgeInsets = NSEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)
     let volumeLabel = NSTextField(labelWithString: "Volume")
     for view in [
-      enabledBox, volumeLabel, volumeSlider, loginBox, permissionNote, permissionButton, quit,
+      enabledBox, volumeLabel, volumeSlider, loginBox, permissionNote, permissionButton, update,
+      quit,
     ] {
       stack.addArrangedSubview(view)
     }
@@ -90,6 +94,7 @@ public final class ControlWindow: NSObject {
 
   @objc private func toggleEnabled() { onToggleEnabled() }
   @objc private func toggleLogin() { onToggleLogin() }
+  @objc private func checkUpdate() { onUpdate() }
   @objc private func openPrivacy() { onOpenPrivacy() }
   @objc private func changeVolume() { onVolume(volumeSlider.doubleValue) }
 }
